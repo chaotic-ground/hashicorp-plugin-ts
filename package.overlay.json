@@ -1,0 +1,11 @@
+{
+  "description": "HashiCorp go-plugin server for TypeScript, from entropitor's TypeScript Terraform Provider SDK",
+  "repository": "github:chaotic-ground/hashicorp-plugin-ts",
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.6.3"
+  },
+  "devDependencies": {
+    "@tsconfig/strictest": "^2.0.5",
+    "@types/node": "^24.3.0"
+  }
+}

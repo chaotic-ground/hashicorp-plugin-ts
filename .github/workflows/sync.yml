@@ -1,0 +1,67 @@
+---
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      changed: ${{ steps.merge.outputs.changed }}
+    env:
+      UPSTREAM_REPO: https://github.com/entropitor/terraform-providers.git
+      UPSTREAM_PATH: libs/hashicorp-plugin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Extract the package history from upstream
+        run: |
+          pipx install git-filter-repo
+          git clone --quiet --no-checkout "$UPSTREAM_REPO" "$RUNNER_TEMP/upstream"
+          cd "$RUNNER_TEMP/upstream"
+          git filter-repo --force \
+            --path "$UPSTREAM_PATH/" --path LICENSE --path NOTICE \
+            --path-rename "$UPSTREAM_PATH/:"
+
+      - name: Merge upstream into main
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --quiet "$RUNNER_TEMP/upstream" HEAD
+          git push --force origin FETCH_HEAD:refs/heads/upstream
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "Already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-edit -m "chore: merge upstream" FETCH_HEAD; then
+            title="Upstream merge conflict"
+            if [ -z "$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number')" ]; then
+              gh issue create --title "$title" \
+                --body "Merging the \`upstream\` branch into \`main\` failed. Please merge it by hand. See ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
+            fi
+            exit 1
+          fi
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/release.yml
