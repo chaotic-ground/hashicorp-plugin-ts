@@ -24,7 +24,11 @@ Every day, [`sync.yml`](.github/workflows/sync.yml) extracts the history of `lib
 
 ## Changes from upstream
 
-Upstream files are not modified. This repository only adds files:
+Upstream files are not modified, except for this patch:
+
+- `src/servePlugin.ts` listens on `127.0.0.1` instead of every interface. The handshake already tells Terraform to connect to `127.0.0.1`, and the server does not check client certificates, so listening elsewhere only exposes it to the network. Listening on every interface also fails on hosts without IPv6.
+
+This repository also adds files:
 
 - `package.overlay.json` and `scripts/package.mjs`, which turn the upstream `package.json` into an installable one on release: a version, `exports` and `types`, the runtime dependencies that the upstream monorepo hoisted, and git URLs instead of `workspace:` dependencies.
 - `tsconfig.build.json`, a standalone version of the upstream monorepo's TypeScript settings.

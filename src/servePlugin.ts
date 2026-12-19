@@ -104,7 +104,8 @@ export const servePlugin = (plugin: HashicorpPlugin) => {
     );
   }
 
-  server.listen(0, () => {
+  // Matches the address in the handshake, and keeps the server off the network
+  server.listen(0, "127.0.0.1", () => {
     const info = server.address();
     assert(info != null && typeof info === "object");
 
