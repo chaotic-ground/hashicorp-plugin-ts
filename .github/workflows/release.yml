@@ -46,6 +46,7 @@ jobs:
 
       - name: Build
         run: |
+          sh scripts/apply-patches.sh
           node scripts/package.mjs "$VERSION"
           npm install --no-audit --no-fund
           npx tsc -p tsconfig.build.json
