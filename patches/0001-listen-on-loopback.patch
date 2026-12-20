@@ -1,0 +1,20 @@
+Listen on 127.0.0.1 instead of every interface.
+
+The handshake already tells Terraform to connect to 127.0.0.1, and the server
+does not check client certificates, so listening on every interface only
+exposes it to the network. It also fails on hosts without IPv6.
+
+diff --git a/src/servePlugin.ts b/src/servePlugin.ts
+index 3841809..074c1d1 100644
+--- a/src/servePlugin.ts
++++ b/src/servePlugin.ts
+@@ -104,7 +104,8 @@ export const servePlugin = (plugin: HashicorpPlugin) => {
+     );
+   }
+ 
+-  server.listen(0, () => {
++  // Matches the address in the handshake, and keeps the server off the network
++  server.listen(0, "127.0.0.1", () => {
+     const info = server.address();
+     assert(info != null && typeof info === "object");
+ 
