@@ -6,7 +6,7 @@ This repository is an unofficial, automatically synced copy of `libs/hashicorp-p
 
 ## Install
 
-Releases are tags named `vX.Y.Z`. Each tag holds the compiled `dist/`, so nothing is built at install time.
+Releases are tags named `vX.Y.Z`. Each tag holds the compiled `dist/`, so nothing is built at install time. The version numbers are this mirror's own and unrelated to upstream, which publishes no versions.
 
 ```sh
 npm install @entropitor/hashicorp-plugin@github:chaotic-ground/hashicorp-plugin-ts#v0.1.0
