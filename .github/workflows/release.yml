@@ -45,12 +45,7 @@ jobs:
           node-version: 22
 
       - name: Build
-        run: |
-          sh scripts/apply-patches.sh
-          node scripts/package.mjs "$VERSION"
-          npm install --no-audit --no-fund
-          npx tsc -p tsconfig.build.json
-          sh scripts/check.sh
+        run: sh scripts/build.sh "$VERSION"
 
       - name: Push the installable tag
         run: |
